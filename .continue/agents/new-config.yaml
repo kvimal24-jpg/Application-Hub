@@ -1,0 +1,8 @@
+models:
+  - title: GLM-4.7 (NVIDIA)
+    provider: openai
+    model: z-ai/glm-4.7
+    apiBase: https://integrate.api.nvidia.com/v1
+    apiKey: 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
+
+defaultModel: GLM-4.7 (NVIDIA)

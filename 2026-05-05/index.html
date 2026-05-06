@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nivesify — Day 1</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+  --bg:#0a0e1a;
+  --bg2:#111827;
+  --card:#1a2236;
+  --border:rgba(255,255,255,0.06);
+  --accent:#38bdf8;
+  --accent-g:rgba(56,189,248,0.35);
+  --green:#34d399;
+  --green-g:rgba(52,211,153,0.35);
+  --red:#f87171;
+  --red-g:rgba(248,113,113,0.3);
+  --yellow:#fbbf24;
+  --yellow-g:rgba(251,191,36,0.3);
+  --orange:#fb923c;
+  --orange-g:rgba(251,146,60,0.35);
+  --purple:#a78bfa;
+  --purple-g:rgba(167,139,250,0.35);
+  --txt:#f1f5f9;
+  --dim:#94a3b8;
+  --muted:#4b5563;
+}
+
+html,body{height:100%;overflow:hidden}
+
+body{
+  background:#000;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-family:'Inter',-apple-system,sans-serif;
+  -webkit-user-select:none;
+  user-select:none;
+}
+
+#phone{
+  width:420px;max-width:100vw;
+  height:100vh;max-height:932px;
+  background:var(--bg);
+  position:relative;overflow:hidden;
+  cursor:none;
+  display:flex;flex-direction:column;
+}
+
+canvas#bg{position:absolute;inset:0;z-index:0;pointer-events:none}
+
+.beat{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:36px 24px;
+  opacity:0;pointer-events:none;
+  z-index:1;
+}
+.beat.active{opacity:1;pointer-events:auto}
+.beat>*{position:relative;z-index:2}
+
+.logo-pill{
+  display:inline-block;
+  background:rgba(255,255,255,0.95);
+  border-radius:14px;padding:8px;
+  box-shadow:0 4px 24px rgba(0,0,0,0.4);
+  margin-bottom:24px;
+}
+.logo-pill img{
+  width:100px;height:auto;border-radius:8px;display:block;
+}
+
+.logo-pill-sm{
+  display:inline-block;
+  background:rgba(255,255,255,0.95);
+  border-radius:12px;padding:6px;
+  box-shadow:0 2px 16px rgba(0,0,0,0.3);
+  margin-bottom:16px;
+}
+.logo-pill-sm img{width:72px;height:auto;border-radius:7px;display:block}
+
+/* Animations */
+@keyframes fadeUp{0%{opacity:0;transform:translateY(50px) scale(.94)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes fadeDown{0%{opacity:0;transform:translateY(-50px) scale(.94)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes pop{0%{opacity:0;transform:scale(.2)}70%{transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
+@keyframes slideL{0%{opacity:0;transform:translateX(-80px)}100%{opacity:1;transform:translateX(0)}}
+@keyframes slideR{0%{opacity:0;transform:translateX(80px)}100%{opacity:1;transform:translateX(0)}}
+@keyframes scaleReveal{0%{opacity:0;transform:scale(0);filter:blur(12px)}100%{opacity:1;transform:scale(1);filter:blur(0)}}
+@keyframes glowPulse{0%,100%{filter:drop-shadow(0 0 8px var(--accent-g))}50%{filter:drop-shadow(0 0 28px var(--accent-g))}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes ripple{0%{transform:scale(0);opacity:.6}100%{transform:scale(4);opacity:0}}
+
+.a-fu{animation:fadeUp .65s cubic-bezier(.34,1.56,.64,1) both}
+.a-fd{animation:fadeDown .65s cubic-bezier(.34,1.56,.64,1) both}
+.a-pop{animation:pop .55s cubic-bezier(.34,1.56,.64,1) both}
+.a-sl{animation:slideL .55s cubic-bezier(.34,1.56,.64,1) both}
+.a-sr{animation:slideR .55s cubic-bezier(.34,1.56,.64,1) both}
+.a-sr2{animation:scaleReveal .7s cubic-bezier(.34,1.56,.64,1) both}
+.a-glow{animation:glowPulse 2.5s ease-in-out infinite}
+.a-float{animation:float 3s ease-in-out infinite}
+
+.d1{animation-delay:.1s}.d2{animation-delay:.2s}.d3{animation-delay:.3s}
+.d4{animation-delay:.4s}.d5{animation-delay:.5s}.d6{animation-delay:.6s}
+.d7{animation-delay:.7s}.d8{animation-delay:.8s}.d9{animation-delay:.9s}
+.d10{animation-delay:1s}
+
+/* Ripple on click */
+.ripple{
+  position:absolute;border-radius:50%;
+  background:rgba(56,189,248,0.15);
+  pointer-events:none;z-index:100;
+  animation:ripple .8s ease-out forwards;
+}
+
+/* ===== BEAT 0: Intro ===== */
+#b0 .hero-icon{
+  width:110px;height:110px;border-radius:50%;
+  border:2px solid var(--accent);
+  box-shadow:0 0 40px var(--accent-g),inset 0 0 40px var(--accent-g);
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:28px;
+  animation:breathe 3s ease-in-out infinite,glowPulse 2s ease-in-out infinite;
+}
+#b0 .hero-icon span{font-size:44px;color:var(--accent)}
+#b0 .kicker{font-size:12px;letter-spacing:5px;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+#b0 .headline{font-size:34px;font-weight:800;color:var(--txt);text-align:center;line-height:1.15;margin-bottom:10px}
+#b0 .headline em{font-style:normal;background:linear-gradient(135deg,var(--accent),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+#b0 .sub{font-size:14px;color:var(--dim);text-align:center;max-width:280px;line-height:1.5}
+
+/* ===== BEAT 1: Not one thing ===== */
+#b1 .big{font-size:22px;font-weight:700;color:var(--txt);text-align:center;line-height:1.4;margin-bottom:24px}
+#b1 .big .s{text-decoration:line-through;color:var(--muted);text-decoration-color:var(--red);text-decoration-thickness:3px}
+#b1 .big .h{background:linear-gradient(135deg,var(--accent),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+#b1 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:340px}
+#b1 .cell{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 10px;text-align:center}
+#b1 .cell .ci{font-size:30px;margin-bottom:6px}
+#b1 .cell .cl{font-size:11px;font-weight:600;color:var(--dim);letter-spacing:.5px}
+
+/* ===== BEAT 2: Net Worth ===== */
+#b2 .sec{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:10px}
+#b2 .nw{
+  background:linear-gradient(145deg,var(--card),var(--bg2));
+  border:1px solid rgba(56,189,248,0.12);
+  border-radius:20px;padding:28px 22px;
+  width:100%;max-width:340px;position:relative;overflow:hidden;
+}
+#b2 .nw::before{content:'';position:absolute;top:-60%;right:-40%;width:120%;height:120%;background:radial-gradient(circle,var(--accent-g) 0%,transparent 65%);opacity:.12}
+#b2 .nw-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;font-weight:600;margin-bottom:8px}
+#b2 .nw-val{font-size:44px;font-weight:800;color:var(--txt);font-variant-numeric:tabular-nums;margin-bottom:2px}
+#b2 .nw-val .r{font-size:26px;font-weight:600;vertical-align:super;margin-right:2px}
+#b2 .nw-chg{font-size:13px;color:var(--green);font-weight:600;margin-bottom:20px}
+#b2 .bar{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-bottom:14px;background:var(--bg)}
+#b2 .bar div{height:100%;width:0;transition:width 1.4s cubic-bezier(.34,1.56,.64,1)}
+#b2 .legend{display:flex;flex-wrap:wrap;gap:6px 14px}
+#b2 .legend span{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--dim)}
+#b2 .legend i{width:7px;height:7px;border-radius:50%;display:inline-block}
+
+/* ===== BEAT 3: Health Check ===== */
+#b3 .sec{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--green);font-weight:600;margin-bottom:6px}
+#b3 .title{font-size:20px;font-weight:700;color:var(--txt);text-align:center;margin-bottom:18px}
+#b3 .fc{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:13px 15px;width:100%;max-width:340px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+#b3 .fi{flex:1}
+#b3 .fn{font-size:12px;font-weight:600;color:var(--txt);margin-bottom:1px}
+#b3 .fx{font-size:11px;color:var(--dim)}
+#b3 .badge{padding:5px 13px;border-radius:7px;font-size:10px;font-weight:700;letter-spacing:1.2px}
+#b3 .hold{background:rgba(52,211,153,0.1);color:var(--green);border:1px solid rgba(52,211,153,0.25);box-shadow:0 0 14px var(--green-g)}
+#b3 .review{background:rgba(251,191,36,0.1);color:var(--yellow);border:1px solid rgba(251,191,36,0.25);box-shadow:0 0 14px var(--yellow-g)}
+#b3 .exit{background:rgba(248,113,113,0.1);color:var(--red);border:1px solid rgba(248,113,113,0.25);box-shadow:0 0 14px var(--red-g)}
+
+/* ===== BEAT 4: MF World ===== */
+#b4 .sec{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--purple);font-weight:600;margin-bottom:6px}
+#b4 .title{font-size:20px;font-weight:700;color:var(--txt);text-align:center;margin-bottom:16px}
+#b4 .row{display:flex;gap:10px;width:100%;max-width:360px;margin-bottom:10px}
+#b4 .ec{flex:1;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px 12px;text-align:center}
+#b4 .ec .ei{font-size:30px;margin-bottom:6px}
+#b4 .ec .et{font-size:12px;font-weight:700;color:var(--txt);margin-bottom:3px}
+#b4 .ec .ed{font-size:9px;color:var(--muted);line-height:1.3}
+#b4 .ec.pur{border-color:rgba(167,139,250,0.2);box-shadow:0 0 20px var(--purple-g)}
+#b4 .ec.blu{border-color:rgba(56,189,248,0.2);box-shadow:0 0 20px var(--accent-g)}
+
+/* ===== BEAT 5: FIRE ===== */
+#b5 .sec{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--orange);font-weight:600;margin-bottom:8px}
+#b5 .fc{background:linear-gradient(150deg,#1a1a2e,var(--card));border:1px solid rgba(251,146,60,0.15);border-radius:20px;padding:28px 22px;width:100%;max-width:340px;text-align:center;position:relative;overflow:hidden}
+#b5 .fc::before{content:'';position:absolute;bottom:-40%;left:-30%;width:100%;height:100%;background:radial-gradient(circle,rgba(251,146,60,0.1) 0%,transparent 65%)}
+#b5 .fl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;font-weight:600;margin-bottom:10px}
+#b5 .fn{font-size:58px;font-weight:900;color:var(--orange);line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 0 40px rgba(251,146,60,0.45);margin-bottom:2px}
+#b5 .fu{font-size:15px;font-weight:600;color:var(--dim);margin-bottom:20px}
+#b5 .fd{display:flex;justify-content:space-around;border-top:1px solid var(--border);padding-top:16px}
+#b5 .fd div{text-align:center}
+#b5 .fd .v{font-size:17px;font-weight:700;color:var(--txt)}
+#b5 .fd .l{font-size:9px;color:var(--muted);margin-top:2px}
+
+/* ===== BEAT 6: Goals ===== */
+#b6 .sec{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--green);font-weight:600;margin-bottom:8px}
+#b6 .gc{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 16px;width:100%;max-width:340px;margin-bottom:9px}
+#b6 .gh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+#b6 .gn{font-size:13px;font-weight:600;color:var(--txt)}
+#b6 .ga{font-size:15px;font-weight:700;color:var(--accent)}
+#b6 .gbg{height:5px;background:rgba(255,255,255,0.05);border-radius:3px;overflow:hidden;margin-bottom:7px}
+#b6 .gbf{height:100%;border-radius:3px;width:0;transition:width 1.5s cubic-bezier(.34,1.56,.64,1)}
+#b6 .gm{display:flex;justify-content:space-between;font-size:9px;color:var(--muted)}
+
+/* ===== BEAT 7: Free ===== */
+#b7 .fi{font-size:56px;margin-bottom:18px;animation:float 3s ease-in-out infinite;color:var(--accent)}
+#b7 .ft{font-size:30px;font-weight:800;color:var(--txt);text-align:center;margin-bottom:4px}
+#b7 .ft em{font-style:normal;background:linear-gradient(135deg,var(--green),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+#b7 .fbs{display:flex;flex-direction:column;gap:10px;margin-top:22px;width:100%;max-width:300px}
+#b7 .fb{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:13px 16px;display:flex;align-items:center;gap:12px}
+#b7 .fb .bi{font-size:20px}
+#b7 .fb .bt{font-size:13px;font-weight:600;color:var(--txt)}
+
+/* ===== BEAT 8: CTA ===== */
+#b8 .ct{font-size:11px;letter-spacing:5px;text-transform:uppercase;color:var(--muted);margin-bottom:24px}
+#b8 .cu{font-size:34px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--purple),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:glowPulse 2s ease-in-out infinite;filter:drop-shadow(0 0 24px var(--accent-g))}
+#b8 .cs{font-size:13px;color:var(--dim);margin-top:14px;font-weight:500;letter-spacing:.5px}
+#b8 .cm{font-size:14px;color:var(--muted);margin-top:36px;text-align:center;font-style:italic;font-weight:300;max-width:260px;line-height:1.6}
+</style>
+</head>
+<body>
+<div id="phone">
+  <canvas id="bg"></canvas>
+
+  <!-- Beat 0 -->
+  <div id="b0" class="beat active">
+    <div class="logo-pill a-pop">
+      <img src="logo.png" alt="">
+    </div>
+    <div class="hero-icon a-pop d2"><span>₹</span></div>
+    <div class="kicker a-fu d3">Thoughtful Money</div>
+    <div class="headline a-fu d4">Not just an app.<br><em>A complete toolkit.</em></div>
+    <div class="sub a-fu d5">Built for every Indian investor</div>
+  </div>
+
+  <!-- Beat 1 -->
+  <div id="b1" class="beat">
+    <div class="big a-pop">
+      Most apps do <span class="s">one thing</span>.<br>
+      Nivesify does <span class="h">everything</span>.
+    </div>
+    <div class="grid">
+      <div class="cell a-pop d2"><div class="ci">📊</div><div class="cl">Net Worth</div></div>
+      <div class="cell a-pop d3"><div class="ci">🏥</div><div class="cl">Health Check</div></div>
+      <div class="cell a-pop d4"><div class="ci">🗺️</div><div class="cl">MF World</div></div>
+      <div class="cell a-pop d5"><div class="ci">🔥</div><div class="cl">FIRE Calc</div></div>
+    </div>
+  </div>
+
+  <!-- Beat 2 -->
+  <div id="b2" class="beat">
+    <div class="sec a-fd">Money Dashboard</div>
+    <div class="nw a-sr2 d2">
+      <div class="nw-label">Total Net Worth</div>
+      <div class="nw-val"><span class="r">₹</span><span id="nwC">0</span>L</div>
+      <div class="nw-chg">↑ +18.4% · ₹7.3L this year</div>
+      <div class="bar" id="alloc">
+        <div data-w="42" style="background:var(--accent)"></div>
+        <div data-w="18" style="background:var(--purple)"></div>
+        <div data-w="16" style="background:var(--green)"></div>
+        <div data-w="14" style="background:var(--yellow)"></div>
+        <div data-w="10" style="background:var(--orange)"></div>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--accent)"></i>Equity MF</span>
+        <span><i style="background:var(--purple)"></i>Debt MF</span>
+        <span><i style="background:var(--green)"></i>PF / EPF</span>
+        <span><i style="background:var(--yellow)"></i>Gold</span>
+        <span><i style="background:var(--orange)"></i>FD / Cash</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Beat 3 -->
+  <div id="b3" class="beat">
+    <div class="sec a-fd">Portfolio Health Check</div>
+    <div class="title a-fu d1">Hold · Review · Exit</div>
+    <div class="fc a-sl d3">
+      <div class="fi"><div class="fn">Parag Parikh Flexi Cap</div><div class="fx">XIRR 18.7% · +4.6% vs bench</div></div>
+      <div class="badge hold">HOLD</div>
+    </div>
+    <div class="fc a-sl d5">
+      <div class="fi"><div class="fn">HDFC Mid Cap Opp.</div><div class="fx">XIRR 11.3% · -2.8% vs bench</div></div>
+      <div class="badge review">REVIEW</div>
+    </div>
+    <div class="fc a-sl d7">
+      <div class="fi"><div class="fn">SBI Small Cap</div><div class="fx">XIRR 9.1% · -5.0% vs bench</div></div>
+      <div class="badge exit">EXIT</div>
+    </div>
+  </div>
+
+  <!-- Beat 4 -->
+  <div id="b4" class="beat">
+    <div class="sec a-fd">MF World</div>
+    <div class="title a-fu d1">Explore · Compare · Decide</div>
+    <div class="row">
+      <div class="ec pur a-pop d2"><div class="ei">⚡</div><div class="et">Active Funds</div><div class="ed">Alpha screened</div></div>
+      <div class="ec blu a-pop d3"><div class="ei">📈</div><div class="et">Index Funds</div><div class="ed">Low cost tracked</div></div>
+    </div>
+    <div class="row">
+      <div class="ec a-pop d4"><div class="ei">🗺️</div><div class="et">Smart Finder</div><div class="ed">Goal-based match</div></div>
+      <div class="ec a-pop d5"><div class="ei">🎯</div><div class="et">Quick Picks</div><div class="ed">Curated for you</div></div>
+    </div>
+  </div>
+
+  <!-- Beat 5 -->
+  <div id="b5" class="beat">
+    <div class="sec a-fd">FIRE Calculator</div>
+    <div class="fc a-sr2 d2">
+      <div class="fl">Financial Freedom In</div>
+      <div class="fn" id="fireC">0</div>
+      <div class="fu">years</div>
+      <div class="fd">
+        <div><div class="v">₹2.4Cr</div><div class="l">Target Corpus</div></div>
+        <div><div class="v">₹75K</div><div class="l">Monthly Income</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Beat 6 -->
+  <div id="b6" class="beat">
+    <div class="sec a-fd">Goal Planner</div>
+    <div class="gc a-sr d2">
+      <div class="gh"><div class="gn">🏠 Home Purchase</div><div class="ga">₹80L</div></div>
+      <div class="gbg"><div class="gbf" data-w="62" style="background:var(--accent)"></div></div>
+      <div class="gm"><span>SIP: ₹25K/mo</span><span>12 yrs left</span></div>
+    </div>
+    <div class="gc a-sr d4">
+      <div class="gh"><div class="gn">🎓 Child's Education</div><div class="ga">₹1.2Cr</div></div>
+      <div class="gbg"><div class="gbf" data-w="34" style="background:var(--purple)"></div></div>
+      <div class="gm"><span>SIP: ₹15K/mo</span><span>18 yrs left</span></div>
+    </div>
+    <div class="gc a-sr d6">
+      <div class="gh"><div class="gn">🏖️ Retirement</div><div class="ga">₹5Cr</div></div>
+      <div class="gbg"><div class="gbf" data-w="18" style="background:var(--green)"></div></div>
+      <div class="gm"><span>SIP: ₹20K/mo</span><span>25 yrs left</span></div>
+    </div>
+  </div>
+
+  <!-- Beat 7 -->
+  <div id="b7" class="beat">
+    <div class="fi a-pop">✦</div>
+    <div class="ft a-fu d1">It's <em>100% Free</em></div>
+    <div class="fbs">
+      <div class="fb a-sl d2"><span class="bi">🚫</span><span class="bt">No Ads. Ever.</span></div>
+      <div class="fb a-sl d4"><span class="bi">💰</span><span class="bt">No Commission. Zero.</span></div>
+      <div class="fb a-sl d6"><span class="bi">🇮🇳</span><span class="bt">Made for India.</span></div>
+    </div>
+  </div>
+
+  <!-- Beat 8 -->
+  <div id="b8" class="beat">
+    <div class="logo-pill-sm a-pop"><img src="logo.png" alt=""></div>
+    <div class="ct a-fd d2">Start Today</div>
+    <div class="cu a-pop d3">nivesify.com</div>
+    <div class="cs a-fu d5">25+ Free Tools · 0 Ads</div>
+    <div class="cm a-fu d7">"Enough is not a number. It is the moment money stops interfering with life."</div>
+  </div>
+</div>
+
+<script>
+const TOTAL=9;let cur=0,lock=false;
+const phone=document.getElementById('phone');
+const beats=document.querySelectorAll('.beat');
+
+function countTo(el,target,dur){
+  const t0=performance.now();
+  (function step(now){
+    const p=Math.min((now-t0)/dur,1);
+    const e=1-Math.pow(1-p,3);
+    const v=target*e;
+    el.textContent=target%1===0?Math.round(v):v.toFixed(1);
+    if(p<1)requestAnimationFrame(step);
+  })(t0);
+}
+
+function spawnRipple(x,y){
+  const r=document.createElement('div');
+  r.className='ripple';
+  r.style.cssText=`left:${x-40}px;top:${y-40}px;width:80px;height:80px`;
+  phone.appendChild(r);
+  setTimeout(()=>r.remove(),900);
+}
+
+function go(i){
+  if(lock||i>=TOTAL)return;
+  lock=true;
+  beats.forEach(b=>b.classList.remove('active'));
+  const b=beats[i];b.classList.add('active');
+  b.querySelectorAll('[class*="a-"]').forEach(el=>{
+    const ac=[...el.classList].filter(c=>c.startsWith('a-')&&c!=='a-float'&&c!=='a-glow');
+    ac.forEach(c=>{el.classList.remove(c);void el.offsetWidth;el.classList.add(c)});
+  });
+  if(i===2)setTimeout(()=>{countTo(document.getElementById('nwC'),47.3,1600);document.querySelectorAll('#alloc div').forEach(s=>s.style.width=s.dataset.w+'%')},350);
+  if(i===5)setTimeout(()=>countTo(document.getElementById('fireC'),14,1200),350);
+  if(i===6)setTimeout(()=>document.querySelectorAll('#b6 .gbf').forEach(b=>b.style.width=b.dataset.w+'%'),250);
+  setTimeout(()=>lock=false,700);
+}
+
+phone.addEventListener('click',e=>{
+  if(lock)return;
+  const rect=phone.getBoundingClientRect();
+  spawnRipple(e.clientX-rect.left,e.clientY-rect.top);
+  if(cur<TOTAL){go(cur);cur++}
+});
+
+// Background particles
+const cv=document.getElementById('bg'),cx=cv.getContext('2d');
+let pts=[];
+function sz(){cv.width=phone.offsetWidth;cv.height=phone.offsetHeight}
+function mk(){pts=[];for(let i=0;i<40;i++)pts.push({x:Math.random()*cv.width,y:Math.random()*cv.height,s:Math.random()*1.8+.4,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,o:Math.random()*.2+.05})}
+function draw(){cx.clearRect(0,0,cv.width,cv.height);pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=cv.width;if(p.x>cv.width)p.x=0;if(p.y<0)p.y=cv.height;if(p.y>cv.height)p.y=0;cx.beginPath();cx.arc(p.x,p.y,p.s,0,Math.PI*2);cx.fillStyle=`rgba(56,189,248,${p.o})`;cx.fill()});requestAnimationFrame(draw)}
+sz();mk();draw();
+window.addEventListener('resize',()=>{sz();mk()});
+
+go(0);
+</script>
+</body>
+</html>
